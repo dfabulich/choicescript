@@ -1522,6 +1522,16 @@ Scene.prototype.abort = function() {
   this.finished = true;
 };
 
+// Tokenize the value of a *create or *temp instruction. Unlike *set, there is no
+// variable for a leading operator to act on, so a "-" before a number is its sign.
+Scene.prototype.tokenizeLiteralExpr = function tokenizeLiteralExpr(str) {
+    var stack = this.tokenizeExpr(str);
+    if (stack.length >= 2 && stack[0].name === "OPERATOR" && stack[0].value === "-" && stack[1].name === "NUMBER") {
+        stack.splice(0, 2, {name:"NUMBER", value:"-" + stack[1].value, pos:stack[1].pos});
+    }
+    return stack;
+};
+
 // *create
 // create a new permanent stat
 Scene.prototype.create = function create(line) {
@@ -1531,7 +1541,7 @@ Scene.prototype.create = function create(line) {
     this.validateVariable(variable);
     variable = variable.toLowerCase();
     var expr = result[2];
-    var stack = this.tokenizeExpr(expr);
+    var stack = this.tokenizeLiteralExpr(expr);
     if (stack.length > 1) throw new Error(this.lineMsg() + "Invalid create instruction, too many values: " + line);
     this.createVariable(variable, stack[0], line);
 }
@@ -1571,7 +1581,7 @@ Scene.prototype.temp = function temp(line) {
     var variable = result[1];
     this.validateVariable(variable);
     var expr = result[2];
-    var stack = this.tokenizeExpr(expr);
+    var stack = this.tokenizeLiteralExpr(expr);
     if (stack.length === 0) {
       this.temps[variable.toLowerCase()] = null;
       return;

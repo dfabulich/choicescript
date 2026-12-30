@@ -605,6 +605,20 @@ test("setStat", function() {
     scene.execute();
     doh.is(2, scene.stats.foo, "scene.stats.foo");
 })
+test("createNegativeNumber", function() {
+    var scene = new Scene();
+    scene.name = "startup";
+    scene.loadLines("*create foo -5");
+    scene.execute();
+    doh.is(-5, scene.stats.foo, "scene.stats.foo");
+})
+test("tempNegativeNumber", function() {
+    var scene = new Scene();
+    scene.name = "startup";
+    scene.loadLines("*temp foo -5");
+    scene.execute();
+    doh.is(-5, scene.temps.foo, "scene.temps.foo");
+})
 test("deleteStat", function() {
     var scene = new Scene();
     scene.name = "startup";
